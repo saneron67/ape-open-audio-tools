@@ -18,3 +18,13 @@ export function spectrumCsv({ bins, rate, fftSize, rmsDb, peakDb, time, input })
   bins.forEach((db,i) => rows.push([input,timestamp,rate,fftSize,rmsDb.toFixed(2),peakDb.toFixed(2),(i*rate/fftSize).toFixed(3),db.toFixed(2)].join(',')));
   return rows.join('\r\n');
 }
+
+// Strongest finite FFT bin in the specified range; not a pitch detector.
+export function strongestBin(bins, rate, fftSize, minHz = 20, maxHz = 20000) {
+  if (!Number.isFinite(rate) || rate <= 0 || !Number.isInteger(fftSize) || fftSize <= 0 || bins.length !== fftSize / 2 || !Number.isFinite(minHz) || !Number.isFinite(maxHz) || minHz < 0 || minHz > maxHz) throw new RangeError('Invalid FFT metadata or range');
+  let best = -Infinity, index = -1;
+  for (let i = Math.max(1, Math.ceil(minHz * fftSize / rate)); i < bins.length && i * rate / fftSize <= maxHz; i++) {
+    if (Number.isFinite(bins[i]) && bins[i] > best) { best = bins[i]; index = i; }
+  }
+  return index === -1 ? null : { frequencyHz: index * rate / fftSize, magnitudeDb: best };
+}

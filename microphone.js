@@ -1,4 +1,4 @@
-import { measureLevels, spectrumCsv } from './audio-utils.js';
+import { measureLevels, spectrumCsv, strongestBin } from './audio-utils.js';
 const el = id => document.getElementById(id);
 const canvas = el('plot');
 const ctx = canvas.getContext('2d');
@@ -77,6 +77,8 @@ function sample(time, last = -Infinity) {
     el('rms').textContent = rmsDb.toFixed(1); el('peak').textContent = peakDb.toFixed(1);
     el('level').style.width = Math.min(100, Math.max(0, (rmsDb + 80) * 1.25)) + '%';
     snapshot = {bins, rate:context.sampleRate, fftSize:analyser.fftSize, rmsDb, peakDb, time:new Date().toISOString()};
+    const dominant = strongestBin(bins,context.sampleRate,analyser.fftSize);
+    el('strongest').textContent = dominant ? dominant.frequencyHz.toFixed(1) + ' Hz' : '—';
     el('rate').textContent = context.sampleRate / 1000 + ' kHz';
     el('notice').textContent = track?.muted || context.state !== 'running' ? 'Input interrupted. Check the microphone or restart.' : session.oscillator ? 'Internal test · 1 kHz sine · no speaker output' : 'Listening · ' + track.label;
     snapshot.input = session.oscillator ? 'test_tone' : 'microphone';
